@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block main %}
+<main class="entry">
+  <section class="welcome">
+    {{brand()}}
+    <div class="intro">
+      <div class="eyebrow">RESEARCH LIBRARY</div>
+      <h1>把读过的文献，<br>连成知识网络。</h1>
+      <p>检索原文、记录批注，从共同作者和关键词发现关联。</p>
+    </div>
+    <svg class="stack" viewBox="0 0 540 280" fill="none" aria-hidden="true">
+      <g stroke="#638fe8" stroke-width="1.5" stroke-dasharray="5 5">
+        <path d="M62 200L194 49 430 90 312 243 62 200 460 210 510 36 194 49"/>
+        <path d="M62 200L10 61 430 90 460 210"/>
+      </g>
+      <g fill="#fff" stroke="#3766c6" stroke-width="3">
+        <circle cx="62" cy="200" r="8"/><circle cx="460" cy="210" r="7"/><circle cx="510" cy="36" r="5"/><circle cx="10" cy="61" r="5"/>
+      </g>
+      <g transform="translate(162 14) rotate(-14 100 110)">
+        <rect width="184" height="222" rx="10" fill="#204cb1"/>
+        <path d="M21 28h68m-68 14h102" stroke="#aecfff" stroke-width="5"/>
+      </g>
+      <g transform="translate(200 21) rotate(9 100 110)">
+        <rect width="184" height="224" rx="10" fill="white" stroke="#b2c8ef"/>
+        <path d="M22 25h42" stroke="#275cd0" stroke-width="5"/>
+        <path d="M22 45h135M22 58h100" stroke="#213963" stroke-width="6"/>
+        <path d="M22 80h136M22 90h104M22 100h132M22 193h121M22 203h98" stroke="#c5d4eb" stroke-width="3"/>
+        <path d="M22 90h70" stroke="#ffdc72" stroke-width="6"/>
+        <path d="M24 163l38-35 35 19 54-31M62 128l65 44 24-56" stroke="#7a9cdb" stroke-width="2"/>
+        <g fill="#3069d9"><circle cx="24" cy="163" r="6"/><circle cx="62" cy="128" r="8"/><circle cx="97" cy="147" r="5"/><circle cx="151" cy="116" r="7"/><circle cx="127" cy="172" r="5"/></g>
+      </g>
+    </svg>
+  </section>
+  <section class="center">
+    <form id="account" class="account">
+      <h2 id="heading">登录文献库</h2>
+      <p id="explain">首次使用，请先创建本机账号。</p>
+      <label>用户名<input name="name" required autocomplete="username" maxlength="50" placeholder="输入用户名"></label>
+      <label>密码<input name="password" type="password" required minlength="8" maxlength="256" autocomplete="current-password" placeholder="至少 8 位"></label>
+      <button class="primary" id="submit">登录</button>
+      <button class="link" type="button" id="toggle">创建本机账号</button>
+      <button class="link" type="button" id="forgot">使用恢复码重置密码</button>
+    </form>
+  </section>
+</main>
+<script type="module" src="/static/login.js"></script>
+{% endblock %}

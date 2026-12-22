@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DocuNest · 文献阅读</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/workspace.css">
+  <link rel="stylesheet" href="/static/center.css">
+</head>
+<body>
+{% macro brand() -%}
+<a class="brand" href="/"><img src="/static/mark.svg" width="34" height="34" alt="">DocuNest</a>
+{%- endmacro %}
+{% block main %}{% endblock %}
+<div id="toast" role="status" hidden></div>
+<dialog id="modal"><div id="sheet"></div></dialog>
+</body>
+</html>

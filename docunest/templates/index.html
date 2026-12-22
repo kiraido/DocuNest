@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block main %}
+{% if not doc %}<header class="top">{{brand()}}<span class="divider"></span><span class="sub">文献阅读工作台</span>
+<div class="spacer"></div><button class="link" id="bell">消息 <b id="badge" hidden></b></button>
+<details id="personal"><summary aria-label="个人中心"><span class="avatar">{{user.name[0]|upper}}</span>
+<span class="user">{{user.name}}</span>⌄</summary><div id="personalMenu">
+<button data-panel="profile">个人资料</button><button data-panel="security">账号与安全</button>
+<button data-panel="prefs">阅读偏好</button><button data-panel="model">AI 模型设置</button>
+<button data-panel="storage">存储与备份</button><button id="manage" data-panel="admin" hidden>系统管理</button>
+<button id="logout" class="link">退出登录</button></div></details></header>{% endif %}
+<main id="app" data-ai="{{ 1 if ai_enabled else 0 }}" data-user="{{ user.id }}" data-doc="{{ doc or '' }}">
+{% if doc %}
+  <div class="toolbar">
+    <a class="return" href="/"><img src="/static/mark.svg" alt="" width="30">文献库</a><span class="divider"></span><strong id="docTitle" class="truncate"></strong><span class="spacer"></span>
+    <button id="focus">专注阅读</button><button id="graph">关联图谱</button><button id="ai">AI 助手</button>
+    <a class="btn" href="/api/docs/{{doc}}/file">下载原件</a>
+  </div>
+  <section class="reader">
+    <div class="viewer">
+      <div class="controls row"><span class="group">
+        <button id="prev" aria-label="上一页">‹</button><input id="page" type="number" min="1" aria-label="页码">
+        <span id="total"></span><button id="next" aria-label="下一页">›</button>
+        </span><span class="group"><button id="minus" aria-label="缩小">−</button><button id="fit">适宽</button><button id="plus" aria-label="放大">＋</button>
+        </span><button id="selectText" class="active" title="在正文上拖动选择文字">选文字</button><button id="mark">框选区域</button><button id="ocr">截图识字</button>
+      </div>
+      <div id="viewport"><div id="paper"><img draggable="false" id="image" alt="文献页面"><div id="marks"></div></div></div>
+    </div>
+    <div id="pick" role="toolbar" aria-label="选区操作" hidden>
+        <button data-color="gold" aria-label="黄色高亮" title="黄色高亮"></button>
+        <button data-color="mint" aria-label="绿色高亮" title="绿色高亮"></button>
+        <button data-color="sky" aria-label="蓝色高亮" title="蓝色高亮"></button>
+        <button data-color="rose" aria-label="粉色高亮" title="粉色高亮"></button>
+        <button id="discuss">写评论</button><button id="copyText">复制</button>
+      </div>
+    <aside class="notes">
+      <div class="row"><h2>批注与讨论</h2><span class="spacer"></span><small id="role"></small></div>
+      <small id="presence"></small>
+      <form id="find" class="row"><input name="q" placeholder="在文献中查找" aria-label="文内搜索"><button>查找</button></form>
+      <div id="hits"></div>
+      <form id="write">
+        <blockquote id="excerpt" hidden></blockquote><textarea name="body" rows="2" maxlength="8000" placeholder="拖选正文添加批注，或写下本页笔记…" required></textarea>
+        <div class="row"><select name="kind" aria-label="笔记类型"><option value="note">笔记</option><option value="comment">评论</option><option value="highlight">高亮</option></select>
+        <button type="button" id="cancelRect" hidden>取消选区</button><div class="spacer"></div><button class="primary">保存</button></div>
+      </form>
+      <div class="row"><select id="filter" aria-label="筛选笔记"><option value="">全部批注</option><option value="open">未解决</option><option value="done">已解决</option><option value="note">笔记</option><option value="comment">评论</option><option value="highlight">高亮</option></select><button id="export">导出笔记</button></div>
+      <div id="noteList"></div>
+    </aside>
+  </section>
+{% else %}
+  <div class="layout">
+    <aside class="side">
+      <div class="eyebrow">我的空间</div>
+      <nav id="nav">
+        <button data-view="all" class="active"><i data-icon="books"></i>全部文献</button>
+        <button data-view="favorite"><i data-icon="star"></i>我的收藏</button>
+        <button data-view="recent"><i data-icon="clock"></i>最近阅读</button>
+        <button data-view="shared"><i data-icon="users"></i>协作文献</button>
+      </nav>
+      <button data-panel="folders"><i data-icon="folders"></i>我的文件夹</button>
+      <button data-panel="journal"><i data-icon="journal"></i>我的笔记与书签</button>
+      <button data-panel="trash"><i data-icon="trash"></i>回收站</button>
+      <div class="eyebrow">协作空间</div>
+      <button data-panel="sharing"><i data-icon="sharing"></i>我的分享</button>
+      <button data-panel="pending"><i data-icon="pending"></i>待处理讨论</button>
+      <button data-panel="inbox"><i data-icon="inbox"></i>消息中心</button>
+      <div class="eyebrow">研究工具</div>
+      <button id="ai"><i data-icon="ai"></i>AI 文献助手</button>
+      <button id="history"><i data-icon="chart"></i>阅读统计</button>
+      <button data-panel="network"><i data-icon="network"></i>知识图谱</button>
+      <button data-panel="prefs"><i data-icon="prefs"></i>系统设置</button>
+      <div id="storage"><i data-icon="disk"></i> 本地文献库<br><small>原件与笔记保存在本机</small></div>
+    </aside>
+    <section class="library">
+      <div class="row"><h1 id="title">全部文献</h1><span id="count" class="number"></span><div class="spacer"></div>
+        <button id="bulk">批量管理</button><button class="primary" id="upload">＋ 导入文献</button>
+        <input hidden id="files" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" multiple>
+      </div>
+      <div id="resume" hidden></div><div class="row tools">
+        <div class="search"><input type="search" id="query" placeholder="搜索文件名、标题、作者、关键词、正文、笔记或回复" aria-label="搜索文献"></div>
+        <button id="refine">筛选</button><select id="order" aria-label="排序"><option value="recent">最近访问</option><option value="created">最新导入</option><option value="title">标题排序</option></select><button id="density" aria-pressed="false">紧凑列表</button>
+      </div>
+      <div id="advanced" class="row bar" hidden>
+        <select id="format" aria-label="格式"><option value="">全部格式</option>{% for ext in ['PDF','DOC','DOCX','XLS','XLSX','PPT','PPTX'] %}<option>{{ext}}</option>{% endfor %}</select>
+        <input id="author" placeholder="作者"><input id="keyword" placeholder="关键词">
+        <label>导入自 <input type="date" id="since"></label><label>至 <input type="date" id="until"></label>
+        <select id="scope" aria-label="范围"><option value="">全部状态</option><option value="mine">我导入的</option><option value="notes">有批注</option><option value="new">未读</option></select>
+        <button id="resetFilters">清空筛选</button>
+      </div>
+      <div id="folderBar" class="row bar" hidden></div>
+      <div id="bulkBar" class="row bar" hidden><label><input id="every" type="checkbox"> 全选</label><b id="picked"></b>
+      <button data-batch="add">加入文件夹</button><button data-batch="star">收藏</button><button data-batch="unstar">取消收藏</button>
+      <button data-batch="remove" hidden>移出文件夹</button><button data-batch="trash" class="danger">移入回收站</button></div>
+      <div id="list"></div>
+    </section>
+  </div>
+{% endif %}
+</main>
+<script type="module" src="/static/{{'reader' if doc else 'library'}}.js"></script>
+{% endblock %}
